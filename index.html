@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#fafaf9" />
+<title>Zarrin — Section Screenshots</title>
+<meta name="description" content="A visual walkthrough of every screen in Zarrin — landing, auth, dashboard, trading, wallet, orders." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<style>
+  /* ──────────────────────────────────────────── *
+   *  Theme tokens (light + dark)
+   * ──────────────────────────────────────────── */
+  :root {
+    --bg:           #fafaf9;
+    --surface:      #ffffff;
+    --elevated:     #f5f5f4;
+    --border:       #e7e5e4;
+    --text:         #1c1917;
+    --muted:        #57534e;
+    --subtle:       #a8a29e;
+    --accent:       #b45309;
+    --accent-hover: #92400e;
+    --accent-fg:    #ffffff;
+    --success:      #15803d;
+    --danger:       #b91c1c;
+  }
+  [data-theme="dark"] {
+    --bg:           #0c0a09;
+    --surface:      #1c1917;
+    --elevated:     #292524;
+    --border:       #44403c;
+    --text:         #fafaf9;
+    --muted:        #a8a29e;
+    --subtle:       #78716c;
+    --accent:       #fbbf24;
+    --accent-hover: #fcd34d;
+    --accent-fg:    #0c0a09;
+    --success:      #4ade80;
+    --danger:       #f87171;
+  }
+
+  /* ──────────────────────────────────────────── *
+   *  Base
+   * ──────────────────────────────────────────── */
+  * { box-sizing: border-box; }
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body {
+    margin: 0;
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+  h1, h2, h3, h4 { letter-spacing: -0.02em; font-weight: 600; margin: 0; }
+  p { margin: 0; }
+  a { color: inherit; }
+  .display { font-family: 'Instrument Serif', serif; font-weight: 400; }
+  .italic { font-style: italic; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+  .gold-text {
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-hover) 60%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ──────────────────────────────────────────── *
+   *  Page chrome
+   * ──────────────────────────────────────────── */
+  .page-header {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(16px);
+    background: color-mix(in srgb, var(--bg) 85%, transparent);
+    border-bottom: 1px solid var(--border);
+  }
+  .page-header-inner {
+    max-width: 1200px; margin: 0 auto;
+    padding: 14px 32px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Instrument Serif'; font-size: 26px; font-style: italic; }
+  .brand-mark { display: inline-grid; place-items: center; width: 32px; height: 32px; border: 1.5px solid var(--accent); border-radius: 50%; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
+  }
+  .pill-accent { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+
+  .hero { max-width: 1200px; margin: 0 auto; padding: 80px 32px 48px; }
+  .hero-title {
+    font-family: 'Instrument Serif';
+    font-size: clamp(48px, 7vw, 88px);
+    line-height: 1; letter-spacing: -0.04em;
+    color: var(--text);
+  }
+  .hero-subtitle {
+    margin-top: 24px; max-width: 640px;
+    font-size: 18px; color: var(--muted); line-height: 1.6;
+  }
+  .stats-row {
+    margin-top: 40px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 24px;
+    padding-top: 32px; border-top: 1px solid var(--border);
+  }
+  .stat-value { font-family: 'Instrument Serif'; font-size: 36px; color: var(--text); }
+  .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+  .toc {
+    max-width: 1200px; margin: 0 auto; padding: 0 32px 48px;
+    display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .toc a {
+    padding: 6px 12px; border-radius: 999px;
+    font-size: 13px; font-weight: 500;
+    background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
+    text-decoration: none; transition: all 0.2s;
+  }
+  .toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ──────────────────────────────────────────── *
+   *  Section frame
+   * ──────────────────────────────────────────── */
+  .section { max-width: 1200px; margin: 0 auto; padding: 64px 32px; border-top: 1px solid var(--border); }
+  .section-label {
+    font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent); font-weight: 600;
+  }
+  .section-title {
+    font-family: 'Instrument Serif';
+    font-size: clamp(36px, 5vw, 56px); line-height: 1.05;
+    margin-top: 12px;
+  }
+  .section-desc {
+    margin-top: 16px; max-width: 720px;
+    color: var(--muted); font-size: 16px; line-height: 1.7;
+  }
+  .section-meta {
+    margin-top: 20px; display: flex; flex-wrap: wrap; gap: 8px;
+  }
+  .meta-tag {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 10px; border-radius: 6px;
+    font-size: 12px; font-family: 'JetBrains Mono';
+    background: var(--elevated); border: 1px solid var(--border); color: var(--muted);
+  }
+
+  /* ──────────────────────────────────────────── *
+   *  Browser frame
+   * ──────────────────────────────────────────── */
+  .browser {
+    margin-top: 32px;
+    border-radius: 14px; overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    box-shadow: 0 20px 60px -20px rgba(0,0,0,0.12);
+  }
+  .browser-bar {
+    display: flex; align-items: center; gap: 8px;
+    padding: 12px 16px;
+    background: var(--elevated); border-bottom: 1px solid var(--border);
+  }
+  .browser-dot { width: 12px; height: 12px; border-radius: 50%; }
+  .browser-url {
+    margin-left: 12px; flex: 1;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 6px 12px;
+    font-family: 'JetBrains Mono'; font-size: 12px; color: var(--muted);
+  }
+  .browser-content { padding: 0; background: var(--bg); }
+
+  /* ──────────────────────────────────────────── *
+   *  Mock components shared
+   * ──────────────────────────────────────────── */
+  .mock-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 24px; border-bottom: 1px solid var(--border); background: var(--bg);
+  }
+  .mock-nav-links { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+  .mock-nav-link {
+    padding: 6px 12px; border-radius: 8px; color: var(--muted); font-weight: 500;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .mock-nav-link.active { background: color-mix(in srgb, var(--accent) 10%, transparent); color: var(--accent); }
+  .mock-nav-right { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 8px 16px; border-radius: 10px;
+    font-size: 14px; font-weight: 500; cursor: default;
+  }
+  .btn-primary { background: var(--accent); color: var(--accent-fg); border: none; box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--accent) 55%, transparent); }
+  .btn-secondary { background: var(--elevated); color: var(--text); border: 1px solid var(--border); }
+  .btn-ghost { background: transparent; color: var(--text); }
+
+  .icon-btn {
+    width: 36px; height: 36px;
+    display: inline-grid; place-items: center; border-radius: 50%;
+    border: 1px solid var(--border); background: var(--elevated); color: var(--muted);
+  }
+
+  .card-frame {
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    padding: 24px;
+  }
+  .tabular { font-variant-numeric: tabular-nums; }
+
+  /* live dot */
+  .live-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); position: relative; }
+  .live-dot::after { content: ''; position: absolute; inset: -4px; border-radius: 50%; background: var(--success); opacity: 0.25; animation: ping 1.6s ease-in-out infinite; }
+  @keyframes ping { 0%,100%{transform:scale(1);opacity:.25} 50%{transform:scale(1.6);opacity:0} }
+
+  /* ──────────────────────────────────────────── *
+   *  Mockup: Landing
+   * ──────────────────────────────────────────── */
+  .mock-landing {
+    padding: 64px 32px;
+    background:
+      radial-gradient(50% 60% at 30% 0%, color-mix(in srgb, var(--accent) 8%, transparent) 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 0) 0 0/28px 28px,
+      var(--bg);
+  }
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 4px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+    background: color-mix(in srgb, var(--accent) 10%, transparent);
+    color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  .hero-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 48px; align-items: end; }
+  @media (max-width: 800px) { .hero-grid { grid-template-columns: 1fr; } }
+
+  /* ──────────────────────────────────────────── *
+   *  Mockup: Live Price Ticker
+   * ──────────────────────────────────────────── */
+  .ticker {
+    border: 1px solid var(--border); border-radius: 14px;
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 95%, transparent));
+    padding: 24px; position: relative; overflow: hidden;
+  }
+  .ticker-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; font-size: 13px; }
+  .ticker-price {
+    font-family: 'Instrument Serif';
+    font-size: 56px; line-height: 1; color: var(--text);
+  }
+  .ticker-bottom { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+  .ticker-stat-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--subtle); margin-bottom: 4px; }
+  .ticker-stat-val { font-family: 'Instrument Serif'; font-size: 18px; color: var(--text); }
+
+  /* ──────────────────────────────────────────── *
+   *  Auth split
+   * ──────────────────────────────────────────── */
+  .auth-split {
+    display: grid; grid-template-columns: 1fr 1fr; min-height: 560px;
+  }
+  @media (max-width: 800px) { .auth-split { grid-template-columns: 1fr; } }
+  .auth-left { padding: 32px 40px; display: flex; flex-direction: column; }
+  .auth-right {
+    background:
+      radial-gradient(60% 60% at 50% 0%, color-mix(in srgb, var(--accent) 10%, transparent) 0%, transparent 70%),
+      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--text) 6%, transparent) 1px, transparent 0) 0 0/28px 28px,
+      color-mix(in srgb, var(--elevated) 50%, var(--bg));
+    border-left: 1px solid var(--border);
+    padding: 40px;
+  }
+  .field-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--subtle); margin-bottom: 8px; display: block; }
+  .input {
+    width: 100%;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 14px 10px 38px;
+    font-family: 'Inter'; font-size: 14px; color: var(--text);
+    position: relative;
+  }
+  .field { position: relative; margin-bottom: 16px; }
+  .field-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--subtle); }
+
+  /* ──────────────────────────────────────────── *
+   *  Dashboard
+   * ──────────────────────────────────────────── */
+  .dash-wrap { padding: 32px; }
+  .dash-greeting { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+  .dash-hero {
+    border: 1px solid var(--border); border-radius: 14px; background: var(--surface);
+    padding: 32px; position: relative; overflow: hidden;
+    background:
+      radial-gradient(60% 60% at 80% 0%, color-mix(in srgb, var(--accent) 6%, transparent) 0%, transparent 70%),
+      var(--surface);
+  }
+  .dash-hero-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 32px; align-items: end; }
+  @media (max-width: 800px) { .dash-hero-grid { grid-template-columns: 1fr; } }
+  .dash-portfolio-value { font-family: 'Instrument Serif'; font-size: 64px; line-height: 1; color: var(--text); }
+  .dash-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tile {
+    border: 1px solid var(--border); border-radius: 12px; background: var(--elevated);
+    padding: 16px;
+  }
+  .tile-label { font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--subtle); }
+  .tile-value { font-family: 'Instrument Serif'; font-size: 24px; color: var(--text); margin-top: 8px; }
+
+  /* Activity list */
+  .activity-list { margin-top: 12px; }
+  .activity-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 0; border-bottom: 1px solid var(--border);
+  }
+  .activity-row:last-child { border-bottom: 0; }
+  .activity-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: grid; place-items: center; flex-shrink: 0;
+  }
+  .activity-circle.buy { background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success); }
+  .activity-circle.sell { background: color-mix(in srgb, var(--danger) 15%, transparent); color: var(--danger); }
+
+  /* ──────────────────────────────────────────── *
+   *  Trade page
+   * ──────────────────────────────────────────── */
+  .trade-grid { display: grid; grid-template-columns: 1fr 380px; gap: 24px; padding: 32px; }
+  @media (max-width: 900px) { .trade-grid { grid-template-columns: 1fr; } }
+  .trade-toggle {
+    position: relative; display: grid; grid-template-columns: 1fr 1fr;
+    padding: 4px; background: var(--elevated); border-radius: 12px; margin-bottom: 20px;
+  }
+  .trade-toggle .slider {
+    position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px);
+    background: color-mix(in srgb, var(--success) 18%, transparent); border-radius: 10px;
+  }
+  .trade-toggle button {
+    position: relative; z-index: 2; padding: 8px;
+    background: transparent; border: none; font-weight: 500; color: var(--success);
+    font-family: 'Inter';
+  }
+  .trade-toggle button.muted { color: var(--muted); }
+
+  .price-input {
+    width: 100%; padding: 12px 50px 12px 14px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    font-family: 'Instrument Serif'; font-size: 28px; color: var(--text);
+  }
+  .price-input-wrap { position: relative; }
+  .price-input-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 14px; }
+  .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+  .preset {
+    padding: 6px; border-radius: 8px; background: var(--elevated); border: 1px solid var(--border);
+    color: var(--muted); font-size: 12px; text-align: center;
+  }
+  .summary-row { display: flex; justify-content: space-between; padding: 6px 0; font-size: 14px; color: var(--muted); }
+  .summary-row .val { color: var(--text); }
+
+  /* Chart */
+  .chart-card { padding: 24px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface); }
+
+  /* ──────────────────────────────────────────── *
+   *  Wallet
+   * ──────────────────────────────────────────── */
+  .wallet-grid { padding: 32px; }
+  .wallet-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .wallet-tiles { grid-template-columns: 1fr; } }
+  .wallet-tile { border: 1px solid var(--border); border-radius: 14px; background: var(--surface); padding: 24px; position: relative; overflow: hidden; }
+  .wallet-tile-icon { position: absolute; top: 20px; right: 20px; width: 40px; height: 40px; border-radius: 10px; background: var(--elevated); display: grid; place-items: center; }
+  .wallet-balance { font-family: 'Instrument Serif'; font-size: 40px; color: var(--text); margin-top: 24px; }
+
+  /* ──────────────────────────────────────────── *
+   *  Orders table
+   * ──────────────────────────────────────────── */
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { padding: 12px 16px; text-align: left; }
+  thead th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--subtle); border-bottom: 1px solid var(--border); font-weight: 500; }
+  tbody tr { border-bottom: 1px solid var(--border); }
+  tbody tr:last-child { border-bottom: 0; }
+  .tag-status {
+    display: inline-flex; align-items: center; padding: 2px 10px; border-radius: 999px;
+    font-size: 12px; font-weight: 500;
+  }
+  .tag-settled { background: color-mix(in srgb, var(--success) 12%, transparent); color: var(--success); border: 1px solid color-mix(in srgb, var(--success) 25%, transparent); }
+  .tag-pending { background: var(--elevated); color: var(--muted); border: 1px solid var(--border); }
+
+  /* Filter pills */
+  .filter-pills { display: inline-flex; align-items: center; gap: 2px; padding: 4px; background: var(--elevated); border-radius: 10px; }
+  .filter-pill { padding: 6px 12px; border-radius: 8px; font-size: 13px; color: var(--muted); }
+  .filter-pill.active { background: var(--surface); color: var(--text); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+
+  /* Theme demo */
+  .theme-demo { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .theme-demo { grid-template-columns: 1fr; } }
+  .theme-demo .browser { margin-top: 0; }
+
+  /* Footer */
+  footer {
+    max-width: 1200px; margin: 0 auto; padding: 48px 32px;
+    border-top: 1px solid var(--border);
+    font-size: 13px; color: var(--muted);
+    display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+
+  /* Icons (inline SVG) */
+  .ico { width: 16px; height: 16px; flex-shrink: 0; }
+  .ico-lg { width: 20px; height: 20px; flex-shrink: 0; }
+  .ico-xl { width: 24px; height: 24px; flex-shrink: 0; }
+</style>
+</head>
+
+<body>
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  PAGE HEADER                                                -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<header class="page-header">
+  <div class="page-header-inner">
+    <a href="#" class="brand">
+      <span class="brand-mark">
+        <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+          <path d="M10 11 L22 11 L11 21 L22 21" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      Zarrin
+    </a>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <span class="pill">◈ Zarrin · Django 6 + React 19</span>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  HERO                                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="hero">
+  <h1 class="hero-title">
+    Every screen, <span class="italic gold-text">rendered.</span>
+  </h1>
+  <p class="hero-subtitle">
+    A visual walkthrough of every section in Zarrin — from the public landing
+    to the trading desk, portfolio dashboard, wallet ledger, and dual-theme design system.
+  </p>
+
+  <div class="stats-row">
+    <div>
+      <div class="stat-value">7</div>
+      <div class="stat-label">Sections</div>
+    </div>
+    <div>
+      <div class="stat-value">Django 6</div>
+      <div class="stat-label">ASGI + DRF</div>
+    </div>
+    <div>
+      <div class="stat-value">React 19</div>
+      <div class="stat-label">Vite + Tailwind</div>
+    </div>
+    <div>
+      <div class="stat-value">PostgreSQL</div>
+      <div class="stat-label">17</div>
+    </div>
+    <div>
+      <div class="stat-value">Celery</div>
+      <div class="stat-label">RabbitMQ 4</div>
+    </div>
+    <div>
+      <div class="stat-value">WebSocket</div>
+      <div class="stat-label">Live pricing</div>
+    </div>
+  </div>
+</section>
+
+<!-- TOC -->
+<nav class="toc">
+  <a href="#landing">Landing</a>
+  <a href="#auth">Sign in</a>
+  <a href="#register">Register</a>
+  <a href="#dashboard">Dashboard</a>
+  <a href="#trade">Trade</a>
+  <a href="#wallet">Wallet</a>
+  <a href="#orders">Orders</a>
+  <a href="#themes">Themes</a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 1 · LANDING                                        -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="landing">
+  <div class="section-label">Marketing</div>
+  <h2 class="section-title">Landing</h2>
+  <p class="section-desc">
+    Editorial hero with Instrument Serif display, asymmetric grid, embedded live
+    price card, stats strip, and refined CTA. The Persian-gold motif feels
+    premium without being kitsch.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">Public</span>
+    <span class="meta-tag">React + Motion</span>
+    <span class="meta-tag">http://localhost/</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost</span>
+    </div>
+    <div class="browser-content">
+      <!-- Mock navbar -->
+      <div class="mock-nav">
+        <div class="brand"><span class="brand-mark"><svg width="18" height="18" viewBox="0 0 32 32" fill="none"><path d="M10 11 L22 11 L11 21 L22 21" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Zarrin</div>
+        <div class="mock-nav-right">
+          <span class="icon-btn">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          </span>
+          <span class="btn btn-ghost">Sign in</span>
+          <span class="btn btn-primary">Get started</span>
+        </div>
+      </div>
+
+      <!-- Hero -->
+      <div class="mock-landing">
+        <div class="hero-grid">
+          <div>
+            <span class="badge">✓ Now serving 100,000+ investors worldwide</span>
+            <h1 style="font-family:'Instrument Serif';font-size:84px;line-height:0.95;margin-top:24px;letter-spacing:-0.04em;">
+              Trade gold,<br/><span class="italic gold-text">simply.</span>
+            </h1>
+            <p style="color:var(--muted);font-size:18px;line-height:1.6;margin-top:24px;max-width:520px;">
+              Buy, hold, and sell physical 18-karat gold from your phone. Real-time pricing,
+              instant settlement, vault-backed delivery. No spread games. No hidden fees.
+            </p>
+            <div style="display:flex;gap:12px;margin-top:32px;">
+              <span class="btn btn-primary" style="padding:12px 22px;">Start trading
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </span>
+              <span class="btn btn-secondary" style="padding:12px 22px;">Sign in</span>
+            </div>
+            <div style="display:flex;gap:24px;margin-top:32px;font-size:14px;color:var(--muted);flex-wrap:wrap;">
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                Insured custody
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+                Instant settlement
+              </span>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>
+                0.5% flat fee
+              </span>
+            </div>
+          </div>
+
+          <!-- Live ticker -->
+          <div class="ticker">
+            <div class="ticker-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="live-dot"></span>
+                <div>
+                  <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Live price</div>
+                  <div style="color:var(--accent);font-size:13px;margin-top:2px;">18k gold · per gram</div>
+                </div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--subtle);">14:32:08</span>
+            </div>
+            <div style="display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="ticker-price">$112.56</span>
+                <span style="color:var(--muted);font-size:13px;">USD</span>
+              </div>
+              <svg width="100" height="32" viewBox="0 0 100 32">
+                <path d="M0,22 L10,18 L20,20 L30,15 L40,17 L50,12 L60,14 L70,10 L80,12 L90,8 L100,11" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div style="margin-top:12px;color:var(--success);font-size:13px;display:inline-flex;align-items:center;gap:6px;">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17l5-5 4 4 6-6"/><path d="M14 7h7v7"/></svg>
+              +$0.31 · +0.276% since last tick
+            </div>
+            <div class="ticker-bottom">
+              <div><div class="ticker-stat-label">24k</div><div class="ticker-stat-val">$150.07</div></div>
+              <div><div class="ticker-stat-label">Fee</div><div class="ticker-stat-val">0.50%</div></div>
+              <div><div class="ticker-stat-label">Spread</div><div class="ticker-stat-val">0.00</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 2 · SIGN IN                                        -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="auth">
+  <div class="section-label">Authentication</div>
+  <h2 class="section-title">Sign in</h2>
+  <p class="section-desc">
+    Split-screen with the form on one side and a live price brand panel on the other —
+    so prospective users see the product breathing while they sign in.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">SimpleJWT</span>
+    <span class="meta-tag">Email + password</span>
+    <span class="meta-tag">/login</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/login</span>
+    </div>
+    <div class="browser-content">
+      <div class="auth-split">
+        <div class="auth-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="brand" style="font-size:22px;">
+              <span class="brand-mark"><svg width="16" height="16" viewBox="0 0 32 32" fill="none"><path d="M10 11 L22 11 L11 21 L22 21" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              Zarrin
+            </div>
+            <span class="icon-btn">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg>
+            </span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:auto;width:100%;">
+            <h1 style="font-family:'Instrument Serif';font-size:48px;line-height:1;">Welcome back</h1>
+            <p style="color:var(--muted);margin-top:12px;font-size:15px;">Sign in to your Zarrin account.</p>
+
+            <div style="margin-top:32px;">
+              <div class="field">
+                <span class="field-label">Email</span>
+                <div style="position:relative;">
+                  <svg class="ico" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+                  <input class="input" placeholder="you@example.com" value="alex@example.com"/>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">Password</span>
+                <div style="position:relative;">
+                  <svg class="ico" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <input class="input" type="password" placeholder="••••••••" value="••••••••••••"/>
+                </div>
+              </div>
+              <div style="text-align:right;margin-bottom:16px;">
+                <a href="#" style="font-size:12px;color:var(--muted);text-decoration:none;">Forgot password?</a>
+              </div>
+              <span class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">
+                Sign in
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </span>
+              <p style="margin-top:20px;font-size:13px;color:var(--muted);text-align:center;">
+                Don't have an account? <a href="#" style="color:var(--accent);text-decoration:none;font-weight:500;">Get started</a>
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-right">
+          <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;">Live market</p>
+          <h2 style="font-family:'Instrument Serif';font-size:42px;line-height:1.05;margin-top:12px;">Real prices.<br/><span class="italic">Real gold.</span></h2>
+          <p style="color:var(--muted);font-size:14px;margin-top:8px;margin-bottom:24px;">Streaming live from the global market.</p>
+
+          <div class="ticker">
+            <div class="ticker-top">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="live-dot"></span>
+                <span style="font-size:13px;color:var(--accent);">18k gold · per gram</span>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--subtle);">14:32:08</span>
+            </div>
+            <div style="display:flex;align-items:baseline;gap:8px;">
+              <span class="ticker-price" style="font-size:48px;">$112.56</span>
+              <span style="color:var(--muted);font-size:13px;">USD</span>
+            </div>
+            <div style="margin-top:12px;color:var(--success);font-size:13px;">
+              +$0.31 · +0.276%
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 3 · REGISTER                                       -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="register">
+  <div class="section-label">Authentication</div>
+  <h2 class="section-title">Create account</h2>
+  <p class="section-desc">
+    Email-first onboarding. Five fields, inline validation, auto-login after success.
+    Two-minute path from landing page to first trade.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">DRF Serializer</span>
+    <span class="meta-tag">Wallet auto-provisioned</span>
+    <span class="meta-tag">/register</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/register</span>
+    </div>
+    <div class="browser-content">
+      <div class="auth-split">
+        <div class="auth-left">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div class="brand" style="font-size:22px;"><span class="brand-mark"><svg width="16" height="16" viewBox="0 0 32 32" fill="none"><path d="M10 11 L22 11 L11 21 L22 21" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Zarrin</div>
+            <span class="icon-btn"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2"/></svg></span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;justify-content:center;max-width:380px;margin:auto;width:100%;">
+            <h1 style="font-family:'Instrument Serif';font-size:44px;line-height:1;">Create your account</h1>
+            <p style="color:var(--muted);margin-top:12px;font-size:15px;">Two minutes to start trading gold.</p>
+
+            <div style="margin-top:24px;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div class="field">
+                  <span class="field-label">First name</span>
+                  <input class="input" style="padding-left:14px;" value="Ada"/>
+                </div>
+                <div class="field">
+                  <span class="field-label">Last name</span>
+                  <input class="input" style="padding-left:14px;" value="Lovelace"/>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">Email</span>
+                <div style="position:relative;">
+                  <svg class="ico" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6l-10 7L2 6"/></svg>
+                  <input class="input" value="ada@example.com"/>
+                </div>
+              </div>
+              <div class="field">
+                <span class="field-label">Password</span>
+                <div style="position:relative;">
+                  <svg class="ico" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                  <input class="input" type="password" value="••••••••••••"/>
+                </div>
+              </div>
+              <p style="font-size:12px;color:var(--muted);margin:12px 0 16px;line-height:1.5;">
+                By creating an account you agree to our <a href="#" style="color:var(--text);">Terms</a> and <a href="#" style="color:var(--text);">Privacy Policy</a>.
+              </p>
+              <span class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;">
+                Create account
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <div class="auth-right">
+          <p style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:600;">Live market</p>
+          <h2 style="font-family:'Instrument Serif';font-size:42px;line-height:1.05;margin-top:12px;">Start with as little as<br/><span class="italic gold-text">$10.</span></h2>
+          <p style="color:var(--muted);font-size:14px;margin-top:8px;">No minimum deposit. No subscription. Pay 0.5% only when you trade.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 4 · DASHBOARD                                      -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="dashboard">
+  <div class="section-label">App</div>
+  <h2 class="section-title">Dashboard</h2>
+  <p class="section-desc">
+    Portfolio hero with the running total in serif display, two-tile cash + gold
+    breakdown, the live ticker, and a recent-orders feed with directional icons.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">TanStack Query polling</span>
+    <span class="meta-tag">WebSocket overrides</span>
+    <span class="meta-tag">/dashboard</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/dashboard</span>
+    </div>
+    <div class="browser-content">
+      <!-- Navbar -->
+      <div class="mock-nav">
+        <div class="brand" style="font-size:20px;"><span class="brand-mark"><svg width="16" height="16" viewBox="0 0 32 32" fill="none"><path d="M10 11 L22 11 L11 21 L22 21" stroke="var(--accent)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span> Zarrin</div>
+          <div class="mock-nav-links">
+            <span class="mock-nav-link active">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+              Overview
+            </span>
+            <span class="mock-nav-link">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 4 6-6"/></svg>
+              Trade
+            </span>
+            <span class="mock-nav-link">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+              Wallet
+            </span>
+            <span class="mock-nav-link">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><path d="M14 2v6h6"/></svg>
+              Orders
+            </span>
+          </div>
+          <div class="mock-nav-right">
+            <span class="icon-btn">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+            </span>
+            <span style="font-size:12px;color:var(--subtle);">ada@example.com</span>
+            <span class="icon-btn">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+            </span>
+          </div>
+      </div>
+
+      <div class="dash-wrap">
+        <!-- Greeting -->
+        <div class="dash-greeting">
+          <div>
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Overview</div>
+            <h1 style="font-family:'Instrument Serif';font-size:36px;margin-top:4px;">Good to see you, <span class="italic">Ada</span></h1>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <span class="btn btn-primary">Buy gold <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg></span>
+            <span class="btn btn-secondary">Add funds</span>
+          </div>
+        </div>
+
+        <!-- Hero -->
+        <div class="dash-hero">
+          <div class="dash-hero-grid">
+            <div>
+              <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Total portfolio value</div>
+              <div class="dash-portfolio-value">$14,287.42</div>
+              <span class="badge" style="margin-top:16px;">25.6 g held</span>
+            </div>
+            <div class="dash-tiles">
+              <div class="tile">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="tile-label">Cash</span>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+                </div>
+                <div class="tile-value">$11,406.40</div>
+              </div>
+              <div class="tile">
+                <div style="display:flex;justify-content:space-between;align-items:center;">
+                  <span class="tile-label">Gold value</span>
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 12h8"/></svg>
+                </div>
+                <div class="tile-value">$2,881.02</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two-column -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:24px;">
+          <!-- Live ticker -->
+          <div class="ticker">
+            <div class="ticker-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="live-dot"></span>
+                <div>
+                  <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Live price</div>
+                  <div style="color:var(--accent);font-size:13px;margin-top:2px;">18k gold · per gram</div>
+                </div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--subtle);">14:32:42</span>
+            </div>
+            <div style="display:flex;align-items:end;justify-content:space-between;">
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="ticker-price" style="font-size:44px;">$112.59</span>
+                <span style="color:var(--muted);font-size:13px;">USD</span>
+              </div>
+              <svg width="100" height="32" viewBox="0 0 100 32">
+                <path d="M0,22 L10,18 L20,20 L30,15 L40,17 L50,12 L60,14 L70,10 L80,12 L90,8 L100,11" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div class="ticker-bottom">
+              <div><div class="ticker-stat-label">24k</div><div class="ticker-stat-val">$150.11</div></div>
+              <div><div class="ticker-stat-label">Fee</div><div class="ticker-stat-val">0.50%</div></div>
+              <div><div class="ticker-stat-label">Spread</div><div class="ticker-stat-val">0.00</div></div>
+            </div>
+          </div>
+
+          <!-- Recent orders -->
+          <div class="card-frame">
+            <div style="display:flex;justify-content:space-between;align-items:start;margin-bottom:16px;">
+              <div>
+                <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Activity</div>
+                <h3 style="font-family:'Instrument Serif';font-size:22px;margin-top:4px;">Recent orders</h3>
+              </div>
+              <span class="btn btn-ghost" style="font-size:12px;padding:6px 10px;">View all →</span>
+            </div>
+            <div class="activity-list">
+              <div class="activity-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="activity-circle buy">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10M17 7v10H7"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:14px;">Buy · 5.000 g</div>
+                    <div style="font-size:12px;color:var(--muted);">2h ago</div>
+                  </div>
+                </div>
+                <span style="font-family:'Instrument Serif';font-size:18px;">$562.80</span>
+              </div>
+              <div class="activity-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="activity-circle sell">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 17L7 7M7 17V7h10"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:14px;">Sell · 2.500 g</div>
+                    <div style="font-size:12px;color:var(--muted);">Yesterday</div>
+                  </div>
+                </div>
+                <span style="font-family:'Instrument Serif';font-size:18px;">$281.10</span>
+              </div>
+              <div class="activity-row">
+                <div style="display:flex;align-items:center;gap:12px;">
+                  <div class="activity-circle buy">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10M17 7v10H7"/></svg>
+                  </div>
+                  <div>
+                    <div style="font-size:14px;">Buy · 10.000 g</div>
+                    <div style="font-size:12px;color:var(--muted);">3 days ago</div>
+                  </div>
+                </div>
+                <span style="font-family:'Instrument Serif';font-size:18px;">$1,123.40</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 5 · TRADE                                          -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="trade">
+  <div class="section-label">App</div>
+  <h2 class="section-title">Trade desk</h2>
+  <p class="section-desc">
+    The buy/sell panel is anchored to the right with a sliding-indicator toggle,
+    quick-fill presets, and live fee preview. The chart fills the rest with a
+    themed Recharts area plot.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">Atomic SELECT FOR UPDATE</span>
+    <span class="meta-tag">Recharts</span>
+    <span class="meta-tag">/trade</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/trade</span>
+    </div>
+    <div class="browser-content">
+      <div class="trade-grid">
+        <!-- Left: ticker + chart -->
+        <div style="display:flex;flex-direction:column;gap:24px;">
+          <div class="ticker">
+            <div class="ticker-top">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="live-dot"></span>
+                <div>
+                  <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Live price</div>
+                  <div style="color:var(--accent);font-size:13px;margin-top:2px;">18k gold · per gram</div>
+                </div>
+              </div>
+              <span class="mono" style="font-size:11px;color:var(--subtle);">14:32:54</span>
+            </div>
+            <div style="display:flex;align-items:end;justify-content:space-between;">
+              <div style="display:flex;align-items:baseline;gap:8px;">
+                <span class="ticker-price">$112.59</span>
+                <span style="color:var(--muted);font-size:13px;">USD</span>
+              </div>
+              <svg width="120" height="32" viewBox="0 0 120 32">
+                <path d="M0,22 L12,18 L24,20 L36,15 L48,17 L60,12 L72,14 L84,10 L96,12 L108,8 L120,11" fill="none" stroke="var(--success)" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <div style="margin-top:12px;color:var(--success);font-size:13px;">+$0.03 · +0.027% since last tick</div>
+            <div class="ticker-bottom">
+              <div><div class="ticker-stat-label">24k</div><div class="ticker-stat-val">$150.11</div></div>
+              <div><div class="ticker-stat-label">Fee</div><div class="ticker-stat-val">0.50%</div></div>
+              <div><div class="ticker-stat-label">Spread</div><div class="ticker-stat-val">0.00</div></div>
+            </div>
+          </div>
+
+          <!-- Chart -->
+          <div class="chart-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+              <div>
+                <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Last 200 ticks</div>
+                <h3 style="font-family:'Instrument Serif';font-size:24px;margin-top:4px;">Price history</h3>
+              </div>
+              <span class="pill pill-accent">Live</span>
+            </div>
+            <svg viewBox="0 0 600 200" width="100%" height="200" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="gold-fill" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.4"/>
+                  <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <!-- gridlines -->
+              <line x1="0" y1="40"  x2="600" y2="40"  stroke="var(--border)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="80"  x2="600" y2="80"  stroke="var(--border)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="120" x2="600" y2="120" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <line x1="0" y1="160" x2="600" y2="160" stroke="var(--border)" stroke-dasharray="3 3"/>
+              <!-- area -->
+              <path d="M0,140 L20,135 L40,142 L60,128 L80,130 L100,120 L120,115 L140,118 L160,108 L180,105 L200,98 L220,102 L240,90 L260,88 L280,82 L300,78 L320,85 L340,75 L360,72 L380,80 L400,68 L420,65 L440,72 L460,60 L480,58 L500,52 L520,48 L540,45 L560,52 L580,40 L600,42 L600,200 L0,200 Z" fill="url(#gold-fill)"/>
+              <path d="M0,140 L20,135 L40,142 L60,128 L80,130 L100,120 L120,115 L140,118 L160,108 L180,105 L200,98 L220,102 L240,90 L260,88 L280,82 L300,78 L320,85 L340,75 L360,72 L380,80 L400,68 L420,65 L440,72 L460,60 L480,58 L500,52 L520,48 L540,45 L560,52 L580,40 L600,42" fill="none" stroke="var(--accent)" stroke-width="2"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right: buy/sell panel -->
+        <div class="card-frame">
+          <div class="trade-toggle">
+            <div class="slider"></div>
+            <button>Buy gold</button>
+            <button class="muted">Sell gold</button>
+          </div>
+
+          <label class="field-label">Amount in grams</label>
+          <div class="price-input-wrap" style="margin-top:8px;">
+            <input class="price-input" value="0.500"/>
+            <span class="price-input-unit">g</span>
+          </div>
+
+          <div class="presets">
+            <span class="preset">0.5 g</span>
+            <span class="preset">1 g</span>
+            <span class="preset">2 g</span>
+            <span class="preset">5 g</span>
+          </div>
+
+          <div style="margin-top:20px;padding:12px;background:color-mix(in srgb, var(--elevated) 50%, transparent);border:1px solid var(--border);border-radius:10px;font-size:12px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+              <span style="color:var(--muted);">Available cash</span>
+              <span class="tabular">$11,406.40</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;">
+              <span style="color:var(--muted);">Available gold</span>
+              <span class="tabular">25.600 g</span>
+            </div>
+          </div>
+
+          <div style="margin-top:20px;height:1px;background:var(--border);"></div>
+
+          <div style="margin-top:20px;">
+            <div class="summary-row"><span>Price</span><span class="val">$112.59 / g</span></div>
+            <div class="summary-row"><span>Subtotal</span><span class="val">$56.30</span></div>
+            <div class="summary-row" style="color:var(--subtle);"><span>Fee (0.5%)</span><span>$0.28</span></div>
+            <div style="height:1px;background:var(--border);margin:12px 0;"></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span style="color:var(--muted);font-size:14px;">You pay</span>
+              <span style="font-family:'Instrument Serif';font-size:24px;">$56.58</span>
+            </div>
+          </div>
+
+          <span class="btn btn-primary" style="width:100%;justify-content:center;padding:14px;margin-top:24px;font-size:15px;">
+            Confirm purchase
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 6 · WALLET                                         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="wallet">
+  <div class="section-label">App</div>
+  <h2 class="section-title">Wallet & ledger</h2>
+  <p class="section-desc">
+    Two oversized balance tiles, quick actions, and the full double-entry ledger
+    with kind-specific icons and color-coded deltas. Every wallet movement is
+    permanently recorded.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">Double-entry ledger</span>
+    <span class="meta-tag">React Query refetch</span>
+    <span class="meta-tag">/wallet</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/wallet</span>
+    </div>
+    <div class="browser-content">
+      <div class="wallet-grid">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Wallet</div>
+          <h1 style="font-family:'Instrument Serif';font-size:36px;margin-top:4px;">Balances & activity</h1>
+        </div>
+
+        <div class="wallet-tiles">
+          <div class="wallet-tile">
+            <div class="wallet-tile-icon">
+              <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="var(--success)" stroke-width="2"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            </div>
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Cash balance</div>
+            <div class="wallet-balance">$11,406.40</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">Available for trading</div>
+          </div>
+          <div class="wallet-tile">
+            <div class="wallet-tile-icon">
+              <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M8 12h8"/></svg>
+            </div>
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Gold balance</div>
+            <div class="wallet-balance">25.600 g</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:6px;">≈ $2,881.02 at current price</div>
+          </div>
+        </div>
+
+        <div class="card-frame" style="margin-top:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;padding:20px;">
+          <p style="font-size:14px;color:var(--muted);">Deposit or withdraw funds</p>
+          <div style="display:flex;gap:8px;">
+            <span class="btn btn-secondary"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg> Deposit</span>
+            <span class="btn btn-secondary"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg> Withdraw</span>
+          </div>
+        </div>
+
+        <div class="card-frame" style="margin-top:24px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+            <h3 style="font-family:'Instrument Serif';font-size:24px;">Transaction history</h3>
+            <span class="pill">12 entries</span>
+          </div>
+          <div class="activity-list">
+            <div class="activity-row">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="activity-circle buy">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14px;">Deposit</div>
+                  <div style="font-size:12px;color:var(--muted);">Bank transfer · Apr 10, 2026</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:'Instrument Serif';font-size:18px;color:var(--success);">+$10,000.00</div>
+              </div>
+            </div>
+            <div class="activity-row">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="activity-circle buy">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 7l10 10M17 7v10H7"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14px;">Buy gold</div>
+                  <div style="font-size:12px;color:var(--muted);">Order #1042 · 2h ago</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:'Instrument Serif';font-size:18px;">−$562.80</div>
+                <div style="font-size:12px;color:var(--success);">+5.000 g</div>
+              </div>
+            </div>
+            <div class="activity-row">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="activity-circle" style="background:var(--elevated);color:var(--muted);">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14px;">Fee</div>
+                  <div style="font-size:12px;color:var(--muted);">Fee for order #1042</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:'Instrument Serif';font-size:18px;">−$2.81</div>
+              </div>
+            </div>
+            <div class="activity-row">
+              <div style="display:flex;align-items:center;gap:12px;">
+                <div class="activity-circle sell">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 17L7 7M7 17V7h10"/></svg>
+                </div>
+                <div>
+                  <div style="font-size:14px;">Sell gold</div>
+                  <div style="font-size:12px;color:var(--muted);">Order #1038 · Yesterday</div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-family:'Instrument Serif';font-size:18px;color:var(--success);">+$281.10</div>
+                <div style="font-size:12px;color:var(--muted);">−2.500 g</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 7 · ORDERS                                         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="orders">
+  <div class="section-label">App</div>
+  <h2 class="section-title">Order history</h2>
+  <p class="section-desc">
+    Filterable table with side toggles, search by order ID, summary tiles up top,
+    and color-coded status pills. Every order is one DB row + two ledger entries.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">DRF ListAPIView</span>
+    <span class="meta-tag">Pagination ready</span>
+    <span class="meta-tag">/orders</span>
+  </div>
+
+  <div class="browser">
+    <div class="browser-bar">
+      <span class="browser-dot" style="background:#ef4444"></span>
+      <span class="browser-dot" style="background:#f59e0b"></span>
+      <span class="browser-dot" style="background:#10b981"></span>
+      <span class="browser-url">localhost/orders</span>
+    </div>
+    <div class="browser-content">
+      <div class="wallet-grid">
+        <div style="margin-bottom:24px;">
+          <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Orders</div>
+          <h1 style="font-family:'Instrument Serif';font-size:36px;margin-top:4px;">Order history</h1>
+        </div>
+
+        <!-- Summary tiles -->
+        <div style="display:grid;grid-template-columns:repeat(3, 1fr);gap:12px;margin-bottom:24px;">
+          <div class="card-frame" style="padding:16px;">
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Total orders</div>
+            <div style="font-family:'Instrument Serif';font-size:32px;color:var(--text);margin-top:8px;">12</div>
+          </div>
+          <div class="card-frame" style="padding:16px;">
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Buy</div>
+            <div style="font-family:'Instrument Serif';font-size:32px;color:var(--success);margin-top:8px;">8</div>
+          </div>
+          <div class="card-frame" style="padding:16px;">
+            <div style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--subtle);">Sell</div>
+            <div style="font-family:'Instrument Serif';font-size:32px;color:var(--danger);margin-top:8px;">4</div>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="card-frame" style="padding:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:16px;">
+          <div style="position:relative;flex:1;min-width:200px;">
+            <svg class="ico" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--subtle);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            <input class="input" placeholder="Search by order ID..." style="padding-left:36px;"/>
+          </div>
+          <div class="filter-pills">
+            <span class="filter-pill active">All</span>
+            <span class="filter-pill">Buy</span>
+            <span class="filter-pill">Sell</span>
+          </div>
+        </div>
+
+        <!-- Table -->
+        <div class="card-frame" style="padding:0;overflow:hidden;">
+          <table>
+            <thead>
+              <tr>
+                <th>Order</th><th>Side</th><th style="text-align:right;">Amount</th>
+                <th style="text-align:right;">Price/g</th><th style="text-align:right;">Total</th>
+                <th>Status</th><th style="text-align:right;">Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="mono">#1042</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;color:var(--success);font-size:13px;">↓ Buy</span></td>
+                <td style="text-align:right;" class="tabular">5.000 g</td>
+                <td style="text-align:right;color:var(--muted);" class="tabular">$112.56</td>
+                <td style="text-align:right;font-weight:500;" class="tabular">$562.80</td>
+                <td><span class="tag-status tag-settled">Settled</span></td>
+                <td style="text-align:right;font-size:12px;color:var(--muted);">Apr 18, 14:32</td>
+              </tr>
+              <tr>
+                <td class="mono">#1041</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;color:var(--danger);font-size:13px;">↑ Sell</span></td>
+                <td style="text-align:right;" class="tabular">2.500 g</td>
+                <td style="text-align:right;color:var(--muted);" class="tabular">$112.44</td>
+                <td style="text-align:right;font-weight:500;" class="tabular">$281.10</td>
+                <td><span class="tag-status tag-settled">Settled</span></td>
+                <td style="text-align:right;font-size:12px;color:var(--muted);">Apr 17, 09:14</td>
+              </tr>
+              <tr>
+                <td class="mono">#1038</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;color:var(--success);font-size:13px;">↓ Buy</span></td>
+                <td style="text-align:right;" class="tabular">10.000 g</td>
+                <td style="text-align:right;color:var(--muted);" class="tabular">$112.34</td>
+                <td style="text-align:right;font-weight:500;" class="tabular">$1,123.40</td>
+                <td><span class="tag-status tag-settled">Settled</span></td>
+                <td style="text-align:right;font-size:12px;color:var(--muted);">Apr 15, 16:50</td>
+              </tr>
+              <tr>
+                <td class="mono">#1035</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;color:var(--success);font-size:13px;">↓ Buy</span></td>
+                <td style="text-align:right;" class="tabular">1.000 g</td>
+                <td style="text-align:right;color:var(--muted);" class="tabular">$111.98</td>
+                <td style="text-align:right;font-weight:500;" class="tabular">$111.98</td>
+                <td><span class="tag-status tag-pending">Pending</span></td>
+                <td style="text-align:right;font-size:12px;color:var(--muted);">Apr 15, 10:22</td>
+              </tr>
+              <tr>
+                <td class="mono">#1031</td>
+                <td><span style="display:inline-flex;align-items:center;gap:6px;color:var(--danger);font-size:13px;">↑ Sell</span></td>
+                <td style="text-align:right;" class="tabular">0.500 g</td>
+                <td style="text-align:right;color:var(--muted);" class="tabular">$111.20</td>
+                <td style="text-align:right;font-weight:500;" class="tabular">$55.60</td>
+                <td><span class="tag-status tag-settled">Settled</span></td>
+                <td style="text-align:right;font-size:12px;color:var(--muted);">Apr 12, 11:08</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  SECTION 8 · THEMES                                         -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<section class="section" id="themes">
+  <div class="section-label">Design system</div>
+  <h2 class="section-title">Light & Dark themes</h2>
+  <p class="section-desc">
+    Every color is a CSS variable. Toggling the theme swaps the whole app in a
+    single render — anti-FOUC script applies the stored preference before paint,
+    so the first frame is correct.
+  </p>
+  <div class="section-meta">
+    <span class="meta-tag">CSS variables</span>
+    <span class="meta-tag">No flash on load</span>
+    <span class="meta-tag">prefers-color-scheme</span>
+  </div>
+
+  <div class="theme-demo">
+    <!-- Light -->
+    <div class="browser" data-theme="light" style="--bg:#fafaf9;--surface:#ffffff;--elevated:#f5f5f4;--border:#e7e5e4;--text:#1c1917;--muted:#57534e;--subtle:#a8a29e;--accent:#b45309;--accent-fg:#fff;--success:#15803d;">
+      <div class="browser-bar">
+        <span class="browser-dot" style="background:#ef4444"></span>
+        <span class="browser-dot" style="background:#f59e0b"></span>
+        <span class="browser-dot" style="background:#10b981"></span>
+        <span class="browser-url">localhost · ☀ Light</span>
+      </div>
+      <div class="browser-content" style="background:var(--bg);padding:24px;">
+        <div class="ticker">
+          <div class="ticker-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="live-dot"></span>
+              <span style="font-size:13px;color:var(--accent);">18k gold · per gram</span>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--subtle);">14:33</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="ticker-price" style="font-size:42px;">$112.59</span>
+            <span style="color:var(--muted);font-size:13px;">USD</span>
+          </div>
+          <div style="margin-top:8px;color:var(--success);font-size:13px;">+$0.03 · +0.027%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark -->
+    <div class="browser" data-theme="dark" style="--bg:#0c0a09;--surface:#1c1917;--elevated:#292524;--border:#44403c;--text:#fafaf9;--muted:#a8a29e;--subtle:#78716c;--accent:#fbbf24;--accent-fg:#0c0a09;--success:#4ade80;">
+      <div class="browser-bar" style="background:var(--elevated);border-bottom-color:var(--border);">
+        <span class="browser-dot" style="background:#ef4444"></span>
+        <span class="browser-dot" style="background:#f59e0b"></span>
+        <span class="browser-dot" style="background:#10b981"></span>
+        <span class="browser-url" style="background:var(--surface);border-color:var(--border);color:var(--muted);">localhost · 🌙 Dark</span>
+      </div>
+      <div class="browser-content" style="background:var(--bg);padding:24px;">
+        <div class="ticker" style="background:var(--surface);border-color:var(--border);">
+          <div class="ticker-top">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="live-dot"></span>
+              <span style="font-size:13px;color:var(--accent);">18k gold · per gram</span>
+            </div>
+            <span class="mono" style="font-size:11px;color:var(--subtle);">14:33</span>
+          </div>
+          <div style="display:flex;align-items:baseline;gap:8px;">
+            <span class="ticker-price" style="font-size:42px;color:var(--text);">$112.59</span>
+            <span style="color:var(--muted);font-size:13px;">USD</span>
+          </div>
+          <div style="margin-top:8px;color:var(--success);font-size:13px;">+$0.03 · +0.027%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Palette swatches -->
+  <div style="margin-top:32px;display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;">
+    <div class="card-frame" style="padding:16px;">
+      <div style="height:48px;border-radius:8px;background:#fafaf9;border:1px solid #e7e5e4;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);">Light · stone-50</div>
+      <div class="mono" style="font-size:11px;color:var(--subtle);">#fafaf9</div>
+    </div>
+    <div class="card-frame" style="padding:16px;">
+      <div style="height:48px;border-radius:8px;background:#0c0a09;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);">Dark · stone-950</div>
+      <div class="mono" style="font-size:11px;color:var(--subtle);">#0c0a09</div>
+    </div>
+    <div class="card-frame" style="padding:16px;">
+      <div style="height:48px;border-radius:8px;background:#b45309;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);">Accent · light</div>
+      <div class="mono" style="font-size:11px;color:var(--subtle);">#b45309</div>
+    </div>
+    <div class="card-frame" style="padding:16px;">
+      <div style="height:48px;border-radius:8px;background:#fbbf24;margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);">Accent · dark</div>
+      <div class="mono" style="font-size:11px;color:var(--subtle);">#fbbf24</div>
+    </div>
+    <div class="card-frame" style="padding:16px;">
+      <div style="height:48px;border-radius:8px;background:linear-gradient(135deg,#fbbf24,#b45309 50%,#92400e);margin-bottom:8px;"></div>
+      <div style="font-size:12px;color:var(--muted);">Gold sheen</div>
+      <div class="mono" style="font-size:11px;color:var(--subtle);">gradient</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════════════ -->
+<!--  FOOTER                                                     -->
+<!-- ═══════════════════════════════════════════════════════════ -->
+<footer>
+  <div>
+    <strong>Zarrin</strong> · Django 6 · React 19 · PostgreSQL 17 · Celery 5.5 · RabbitMQ 4 · Redis 7
+  </div>
+  <div>
+    Inter · Instrument Serif · JetBrains Mono
+  </div>
+</footer>
+
+<script>
+  // Respect prefers-color-scheme on first load
+  (function () {
+    try {
+      var stored = localStorage.getItem('zarrin-showcase-theme');
+      if (stored === 'dark' || stored === 'light') {
+        document.documentElement.dataset.theme = stored;
+      } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch (_) {}
+  })();
+</script>
+</body>
+</html>
