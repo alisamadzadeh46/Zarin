@@ -312,6 +312,7 @@ Fix (already applied; see `rabbitmq/rabbitmq.conf`):
 deprecated_features.permit.transient_nonexcl_queues = true
 ```
 
+
 ### Build fails with SSL / network errors from `pip`
 
 Symptom: `SSLEOFError`, `Connection broken`, or 404 from `deb.debian.org` during build, especially in heavily-filtered networks.
@@ -373,6 +374,11 @@ Before deploying anywhere public:
 
 ---
 
+Intro websites : 
+```bash
+https://alisamadzadeh46.github.io/Zarin/
+```
+
 ## 🤝 Contributing
 
 This is currently a personal/learning project, but PRs and issues are welcome. Please:
@@ -395,3 +401,5 @@ This is currently a personal/learning project, but PRs and issues are welcome. P
 **Built with Django, React, and a lot of coffee.**
 
 </div>
+
+
