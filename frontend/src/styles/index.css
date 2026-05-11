@@ -1,0 +1,180 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ════════════════════════════════════════════════════
+   Theme variables — semantic tokens used everywhere.
+   Light = warm parchment + deep amber.
+   Dark  = warm black + bright amber.
+   ════════════════════════════════════════════════════ */
+
+:root,
+[data-theme="light"] {
+  --bg:           250 250 249;   /* stone-50  warm off-white */
+  --surface:      255 255 255;   /* pure white panels        */
+  --elevated:     255 255 255;
+  --border:       231 229 228;   /* stone-200                */
+  --ring:         180 83 9;      /* amber-700                */
+  --text:         28 25 23;      /* stone-900                */
+  --muted:        87 83 78;      /* stone-600                */
+  --subtle:       168 162 158;   /* stone-400                */
+  --accent:       180 83 9;      /* amber-700                */
+  --accent-hover: 146 64 14;     /* amber-800                */
+  --accent-fg:    255 255 255;
+  --success:      21 128 61;     /* green-700                */
+  --danger:       185 28 28;     /* red-700                  */
+
+  --grid-color:   235 233 231;
+  --noise-opacity: 0.4;
+}
+
+[data-theme="dark"] {
+  --bg:           12 10 9;       /* stone-950  warm black    */
+  --surface:      28 25 23;      /* stone-900                */
+  --elevated:     41 37 36;      /* stone-800                */
+  --border:       68 64 60;      /* stone-700                */
+  --ring:         251 191 36;    /* amber-400                */
+  --text:         250 250 249;   /* stone-50                 */
+  --muted:        168 162 158;   /* stone-400                */
+  --subtle:       120 113 108;   /* stone-500                */
+  --accent:       251 191 36;    /* amber-400                */
+  --accent-hover: 252 211 77;    /* amber-300                */
+  --accent-fg:    12 10 9;
+  --success:      74 222 128;    /* green-400                */
+  --danger:       248 113 113;   /* red-400                  */
+
+  --grid-color:   31 27 25;
+  --noise-opacity: 0.3;
+}
+
+/* ════════════════════════════════════════════════════
+   Base styles
+   ════════════════════════════════════════════════════ */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+    background: rgb(var(--bg));
+    color: rgb(var(--text));
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+
+  ::selection { background: rgb(var(--accent) / 0.85); color: rgb(var(--accent-fg)); }
+
+  /* Inputs inherit theme */
+  input, textarea, select { color-scheme: light dark; }
+
+  h1, h2, h3, h4 { letter-spacing: -0.02em; }
+}
+
+/* ════════════════════════════════════════════════════
+   Components
+   ════════════════════════════════════════════════════ */
+
+@layer components {
+  /* Surface card — primary content container */
+  .card {
+    @apply relative rounded-2xl bg-surface border border-border shadow-soft;
+  }
+  .card-elevated {
+    @apply relative rounded-2xl bg-elevated border border-border shadow-medium;
+  }
+
+  /* Primary button — amber accent */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-5 py-2.5
+           text-sm font-medium tracking-tight transition-all duration-200
+           disabled:opacity-50 disabled:cursor-not-allowed
+           focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2
+           focus-visible:ring-offset-bg;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-accent-fg hover:bg-accent-hover hover:shadow-accent
+           active:scale-[0.98];
+  }
+  .btn-secondary {
+    @apply btn bg-elevated text-text border border-border hover:border-accent/40
+           hover:bg-surface active:scale-[0.98];
+  }
+  .btn-ghost {
+    @apply btn text-text hover:bg-elevated active:scale-[0.98];
+  }
+  .btn-danger {
+    @apply btn bg-danger/10 text-danger border border-danger/20 hover:bg-danger/15;
+  }
+
+  /* Form input */
+  .input {
+    @apply w-full rounded-xl bg-surface border border-border
+           px-4 py-2.5 text-text placeholder:text-subtle
+           transition-all outline-none
+           focus:border-accent focus:ring-2 focus:ring-accent/20;
+  }
+
+  /* Soft tag */
+  .tag {
+    @apply inline-flex items-center gap-1.5 rounded-full px-2.5 py-1
+           text-xs font-medium bg-elevated text-muted border border-border;
+  }
+  .tag-success { @apply tag bg-success/10 text-success border-success/20; }
+  .tag-danger  { @apply tag bg-danger/10  text-danger  border-danger/20; }
+  .tag-accent  { @apply tag bg-accent/10  text-accent  border-accent/30; }
+
+  /* Decorative gold gradient text — used sparingly */
+  .gold-text {
+    background: linear-gradient(135deg,
+      rgb(var(--accent)) 0%,
+      rgb(var(--accent-hover)) 60%,
+      rgb(var(--accent)) 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Live ticker dot */
+  .live-dot::before {
+    content: '';
+    display: inline-block;
+    width: 0.5rem; height: 0.5rem;
+    border-radius: 50%;
+    background: rgb(var(--success));
+    box-shadow: 0 0 0 0 rgb(var(--success) / 0.5);
+    animation: pulseDot 1.6s ease-in-out infinite;
+  }
+
+  /* Faint dotted background — used on landing hero */
+  .grid-bg {
+    background-image:
+      radial-gradient(circle at 1px 1px, rgb(var(--grid-color)) 1px, transparent 0);
+    background-size: 28px 28px;
+  }
+
+  /* Hero spotlight */
+  .spotlight {
+    background: radial-gradient(60% 60% at 50% 0%,
+      rgb(var(--accent) / 0.08) 0%,
+      transparent 70%);
+  }
+
+  /* Number formatting */
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-thumb {
+  background: rgb(var(--border));
+  border-radius: 5px;
+  border: 2px solid rgb(var(--bg));
+}
+::-webkit-scrollbar-thumb:hover { background: rgb(var(--subtle)); }
+::-webkit-scrollbar-track { background: rgb(var(--bg)); }

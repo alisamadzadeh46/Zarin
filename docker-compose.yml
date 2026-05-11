@@ -1,0 +1,237 @@
+# Zarrin (زرّین) — Gold Trading Platform
+# Stack: Django 6 + DRF | Celery | RabbitMQ | Redis | PostgreSQL 17 | React 19
+name: zarrin
+
+services:
+  # ─────────────────────────────────────────────
+  # PostgreSQL 17 – primary datastore
+  # ─────────────────────────────────────────────
+  postgres:
+    image: postgres:17-alpine
+    container_name: zarrin_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-zarrin}
+      POSTGRES_USER: ${POSTGRES_USER:-zarrin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-zarrin_dev_pw}
+      POSTGRES_INITDB_ARGS: "--encoding=UTF-8 --lc-collate=fa_IR.UTF-8 --lc-ctype=fa_IR.UTF-8"
+      TZ: Asia/Tehran
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-db.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-zarrin} -d ${POSTGRES_DB:-zarrin}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Redis 7 – cache + Celery result backend
+  # ─────────────────────────────────────────────
+  redis:
+    image: redis:7-alpine
+    container_name: zarrin_redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-zarrin_redis_pw}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD:-zarrin_redis_pw}", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # RabbitMQ 4 – Celery message broker
+  # ─────────────────────────────────────────────
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    container_name: zarrin_rabbitmq
+    restart: unless-stopped
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER:-zarrin}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-zarrin_rmq_pw}
+      RABBITMQ_DEFAULT_VHOST: /
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+      - ./rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+    ports:
+      - "5672:5672"      # AMQP
+      - "15672:15672"    # Management UI → http://localhost:15672
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Django backend (ASGI via uvicorn)
+  # ─────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.org}
+    container_name: zarrin_backend
+    restart: unless-stopped
+    command: >
+      sh -c "python manage.py makemigrations users gold transactions common --noinput &&
+             python manage.py migrate --noinput &&
+             python manage.py collectstatic --noinput &&
+             uvicorn config.asgi:application --host 0.0.0.0 --port 8000 --workers 4 --proxy-headers"
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      DATABASE_URL: postgres://${POSTGRES_USER:-zarrin}:${POSTGRES_PASSWORD:-zarrin_dev_pw}@postgres:5432/${POSTGRES_DB:-zarrin}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/0
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:-zarrin}:${RABBITMQ_PASSWORD:-zarrin_rmq_pw}@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production}
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-1}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1,backend}
+      TZ: Asia/Tehran
+    volumes:
+      - ./backend:/app
+      - backend_static:/app/staticfiles
+      - backend_media:/app/media
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+      rabbitmq: { condition: service_healthy }
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Celery worker
+  # ─────────────────────────────────────────────
+  celery_worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.org}
+    container_name: zarrin_celery_worker
+    restart: unless-stopped
+    command: celery -A config worker -l info -Q default,gold_prices,notifications --concurrency=4
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      DATABASE_URL: postgres://${POSTGRES_USER:-zarrin}:${POSTGRES_PASSWORD:-zarrin_dev_pw}@postgres:5432/${POSTGRES_DB:-zarrin}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/0
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:-zarrin}:${RABBITMQ_PASSWORD:-zarrin_rmq_pw}@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production}
+      TZ: Asia/Tehran
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend:  { condition: service_started }
+      rabbitmq: { condition: service_healthy }
+      redis:    { condition: service_healthy }
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Celery beat – periodic task scheduler
+  # ─────────────────────────────────────────────
+  celery_beat:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.org}
+    container_name: zarrin_celery_beat
+    restart: unless-stopped
+    command: celery -A config beat -l info --scheduler django_celery_beat.schedulers:DatabaseScheduler
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings
+      DATABASE_URL: postgres://${POSTGRES_USER:-zarrin}:${POSTGRES_PASSWORD:-zarrin_dev_pw}@postgres:5432/${POSTGRES_DB:-zarrin}
+      REDIS_URL: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/0
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:-zarrin}:${RABBITMQ_PASSWORD:-zarrin_rmq_pw}@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/1
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-change-me-in-production}
+      TZ: Asia/Tehran
+    volumes:
+      - ./backend:/app
+    depends_on:
+      backend: { condition: service_started }
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Flower – Celery monitoring UI
+  # ─────────────────────────────────────────────
+  flower:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.org}
+    container_name: zarrin_flower
+    restart: unless-stopped
+    command: celery -A config flower --port=5555 --basic_auth=${FLOWER_USER:-admin}:${FLOWER_PASSWORD:-admin}
+    environment:
+      CELERY_BROKER_URL: amqp://${RABBITMQ_USER:-zarrin}:${RABBITMQ_PASSWORD:-zarrin_rmq_pw}@rabbitmq:5672//
+      CELERY_RESULT_BACKEND: redis://:${REDIS_PASSWORD:-zarrin_redis_pw}@redis:6379/1
+    ports:
+      - "5555:5555"   # → http://localhost:5555
+    depends_on: [celery_worker]
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # React frontend (Vite dev server)
+  # ─────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org/}
+    container_name: zarrin_frontend
+    restart: unless-stopped
+    environment:
+      VITE_API_URL: ${VITE_API_URL:-http://localhost:8000/api/v1}
+      VITE_WS_URL:  ${VITE_WS_URL:-ws://localhost:8000/ws}
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    depends_on: [backend]
+    networks: [zarrin_net]
+
+  # ─────────────────────────────────────────────
+  # Nginx – reverse proxy (production-ready)
+  # ─────────────────────────────────────────────
+  nginx:
+    image: nginx:alpine
+    container_name: zarrin_nginx
+    restart: unless-stopped
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+      - backend_static:/var/www/static:ro
+      - backend_media:/var/www/media:ro
+    ports:
+      - "80:80"
+    depends_on: [backend, frontend]
+    networks: [zarrin_net]
+
+volumes:
+  postgres_data:
+  redis_data:
+  rabbitmq_data:
+  backend_static:
+  backend_media:
+
+networks:
+  zarrin_net:
+    driver: bridge

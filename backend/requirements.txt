@@ -1,0 +1,42 @@
+# ─── Core Django ─────────────────────────────────────
+Django>=6.0
+djangorestframework>=3.16
+djangorestframework-simplejwt>=5.5
+django-cors-headers>=4.7
+django-filter>=25.1
+django-environ>=0.12
+
+# ─── Database ────────────────────────────────────────
+psycopg[binary]>=3.2
+dj-database-url>=2.3
+
+# ─── Async / ASGI ────────────────────────────────────
+uvicorn[standard]>=0.34
+channels>=4.2
+channels-redis>=4.2
+
+# ─── Celery + Brokers ────────────────────────────────
+# Don't pin kombu — celery picks the right version.
+celery>=5.5
+django-celery-beat>=2.7
+django-celery-results>=2.5
+flower>=2.0
+redis>=5.2
+hiredis>=3.0
+
+# ─── Cache ───────────────────────────────────────────
+django-redis>=5.4
+
+# ─── API helpers ─────────────────────────────────────
+drf-spectacular>=0.28
+django-ratelimit>=4.1
+
+# ─── Production utilities ────────────────────────────
+gunicorn>=23.0
+whitenoise>=6.9
+sentry-sdk>=2.20
+pillow>=11.0
+requests>=2.32
+
+# ─── Timezone data (since slim image has no tzdata package) ──
+tzdata
