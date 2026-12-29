@@ -52,8 +52,8 @@ instant settlement, and a beautifully crafted UI.
 
 ```bash
 # 1. Clone
-git clone https://github.com/your-username/zarrin.git
-cd zarrin
+git clone https://github.com/alisamadzadeh46/Zarin.git
+cd Zarin
 
 # 2. Configure environment
 cp .env.example .env
